@@ -17,12 +17,18 @@ class SecurityHeaders
     {
         $response = $next($request);
 
+        // Instagram feed media (homepage reels) is served straight from Meta's
+        // CDNs (e.g. scontent-bom5-1.cdninstagram.com) — without these hosts the
+        // browser blocks every reel image/video even though the API call works.
+        $instagramCdn = 'https://*.cdninstagram.com https://*.fbcdn.net';
+
         // Security Policy configuration
         $cspDirectives = [
             "default-src 'self'",
             "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://checkout.razorpay.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com",
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net",
-            "img-src 'self' data: https://checkout.razorpay.com https://images.unsplash.com",
+            "img-src 'self' data: https://checkout.razorpay.com https://images.unsplash.com {$instagramCdn}",
+            "media-src 'self' {$instagramCdn}",
             "connect-src 'self' https://api.razorpay.com https://checkout.razorpay.com",
             "frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com",
             "font-src 'self' https://fonts.gstatic.com",
