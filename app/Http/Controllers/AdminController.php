@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Product;
+use App\Models\ProductSize;
 use App\Models\Category;
 use App\Models\User;
 use App\Models\Order;
@@ -300,7 +301,7 @@ class AdminController extends Controller
             'seo_description'=> 'nullable|string',
             'seo_keywords'   => 'nullable|string|max:255',
             'details'        => 'nullable|string',
-            'sizes'          => 'nullable|array',
+            'sizes'          => 'nullable|array:' . implode(',', ProductSize::SIZES),
             'sizes.*'        => 'nullable|integer|min:0',
         ]);
 
@@ -413,7 +414,7 @@ class AdminController extends Controller
             'seo_description'=> 'nullable|string',
             'seo_keywords'   => 'nullable|string|max:255',
             'details'        => 'nullable|string',
-            'sizes'          => 'nullable|array',
+            'sizes'          => 'nullable|array:' . implode(',', ProductSize::SIZES),
             'sizes.*'        => 'nullable|integer|min:0',
         ]);
 

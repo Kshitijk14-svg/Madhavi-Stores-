@@ -124,14 +124,14 @@
                         </div>
                         <div style="display:flex;flex-wrap:wrap;gap:12px;">
                             @php
-                                $sizes = $product->sizes->whereNotIn('size', ['XS', 'XXXL']);
+                                $sizes = $product->sorted_sizes;
                             @endphp
                             @foreach($sizes as $sizeModel)
                                 @php
                                     $size = is_string($sizeModel) ? $sizeModel : $sizeModel->size;
                                     $stock = is_string($sizeModel) ? 10 : $sizeModel->stock;
                                 @endphp
-                                <button type="button" data-size="{{ $size }}" class="size-btn {{ $stock <= 0 ? 'out-of-stock' : '' }}" {{ $stock <= 0 ? 'disabled' : '' }} style="position:relative;width:48px;height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);background:{{ $stock <= 0 ? 'var(--silk)' : 'transparent' }};color:{{ $stock <= 0 ? 'var(--muted)' : 'var(--primary)' }};font-size:13px;font-weight:600;cursor:{{ $stock <= 0 ? 'not-allowed' : 'pointer' }};opacity:{{ $stock <= 0 ? '0.5' : '1' }};transition:all 0.2s;" onmouseover="if(!this.disabled) { this.style.borderColor='var(--primary)'; }" onmouseout="if(!this.disabled && !this.classList.contains('selected')) { this.style.borderColor='var(--border)'; }">
+                                <button type="button" data-size="{{ $size }}" class="size-btn {{ $stock <= 0 ? 'out-of-stock' : '' }}" {{ $stock <= 0 ? 'disabled' : '' }} style="position:relative;min-width:48px;padding:0 10px;height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);background:{{ $stock <= 0 ? 'var(--silk)' : 'transparent' }};color:{{ $stock <= 0 ? 'var(--muted)' : 'var(--primary)' }};font-size:13px;font-weight:600;cursor:{{ $stock <= 0 ? 'not-allowed' : 'pointer' }};opacity:{{ $stock <= 0 ? '0.5' : '1' }};transition:all 0.2s;" onmouseover="if(!this.disabled) { this.style.borderColor='var(--primary)'; }" onmouseout="if(!this.disabled && !this.classList.contains('selected')) { this.style.borderColor='var(--border)'; }">
                                     {{ $size }}
                                     @if($stock > 0 && $stock <= 5)
                                         <span class="low-stock-tooltip" style="position:absolute;top:-24px;left:50%;transform:translateX(-50%);background:var(--accent);color:var(--white);font-size:9px;padding:2px 6px;border-radius:2px;white-space:nowrap;display:none;z-index:20;">Only {{ $stock }} left!</span>

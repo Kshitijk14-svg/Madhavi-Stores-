@@ -100,6 +100,20 @@ class Product extends Model
         return implode(', ', $parts);
     }
 
+    /**
+     * The product's sizes in natural order (XS → XXXL) regardless of the order
+     * their rows were created in — e.g. an XXXL row added to an existing
+     * product later still lists after XXL. Unknown sizes go last.
+     */
+    public function getSortedSizesAttribute()
+    {
+        $order = array_flip(ProductSize::DISPLAY_ORDER);
+
+        return $this->sizes
+            ->sortBy(fn (ProductSize $s) => $order[strtoupper($s->size)] ?? PHP_INT_MAX)
+            ->values();
+    }
+
     public function category()
     {
         return $this->belongsTo(Category::class);
