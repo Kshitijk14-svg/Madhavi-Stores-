@@ -107,7 +107,7 @@ class Product extends Model
      */
     public function getSortedSizesAttribute()
     {
-        $order = array_flip(ProductSize::DISPLAY_ORDER);
+        $order = array_flip(ProductSize::SIZES);
 
         return $this->sizes
             ->sortBy(fn (ProductSize $s) => $order[strtoupper($s->size)] ?? PHP_INT_MAX)

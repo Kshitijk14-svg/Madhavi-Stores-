@@ -33,9 +33,62 @@ class ProductSizesTest extends TestCase
         return $product->fresh('sizes');
     }
 
-    public function test_xxxl_is_one_of_the_admin_sizes(): void
+    public function test_admin_sizes_run_from_xs_to_xxxl(): void
     {
-        $this->assertContains('XXXL', ProductSize::SIZES);
+        $this->assertSame(['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL'], ProductSize::SIZES);
+    }
+
+    public function test_admin_can_set_xs_stock(): void
+    {
+        $admin   = User::factory()->admin()->create();
+        $product = $this->sizedProduct(['M' => 5]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.products.update', $product->id), [
+                'name'        => $product->name,
+                'price'       => $product->price,
+                'category_id' => $product->category_id,
+                'has_sizes'   => '1',
+                'sizes'       => ['XS' => 3, 'M' => 5],
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(3, (int) $product->sizes()->where('size', 'XS')->value('stock'));
+    }
+
+    public function test_empty_size_boxes_are_not_offered_and_clearing_a_box_removes_the_size(): void
+    {
+        $admin   = User::factory()->admin()->create();
+        $product = $this->sizedProduct(['M' => 5, 'XXL' => 2]);
+
+        // Empty boxes (XS..XXXL except M) arrive as null; XXL is cleared.
+        $sizes = array_fill_keys(ProductSize::SIZES, null);
+        $sizes['M'] = 4;
+
+        $this->actingAs($admin)
+            ->post(route('admin.products.update', $product->id), [
+                'name'        => $product->name,
+                'price'       => $product->price,
+                'category_id' => $product->category_id,
+                'has_sizes'   => '1',
+                'sizes'       => $sizes,
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(['M'], $product->sizes()->pluck('size')->all());
+        $this->assertSame(4, (int) $product->sizes()->where('size', 'M')->value('stock'));
+    }
+
+    public function test_edit_form_leaves_sizes_the_product_does_not_have_empty(): void
+    {
+        $admin   = User::factory()->admin()->create();
+        $product = $this->sizedProduct(['M' => 0]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.products.edit', $product->id))
+            ->assertOk()
+            ->assertSee('name="sizes[XS]" min="0" value=""', false)
+            ->assertSee('name="sizes[M]" min="0" value="0"', false);
     }
 
     public function test_admin_can_create_a_product_with_xxxl_stock(): void
@@ -85,7 +138,8 @@ class ProductSizesTest extends TestCase
         $this->actingAs($admin)
             ->get(route('admin.products.edit', $product->id))
             ->assertOk()
-            ->assertSee('name="sizes[XXXL]"', false);
+            ->assertSee('name="sizes[XXXL]"', false)
+            ->assertSee('name="sizes[XS]"', false);
     }
 
     public function test_unknown_size_keys_are_rejected(): void

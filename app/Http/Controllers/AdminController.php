@@ -507,6 +507,9 @@ class AdminController extends Controller
                             ['size' => $size],
                             ['stock' => (int)$stock]
                         );
+                    } else {
+                        // Empty box = the product isn't offered in this size.
+                        $product->sizes()->where('size', $size)->delete();
                     }
                 }
             }
