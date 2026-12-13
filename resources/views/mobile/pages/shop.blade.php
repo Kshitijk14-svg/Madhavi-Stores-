@@ -89,16 +89,11 @@
             @endif
           </div>
         </div>
-        <form method="POST" action="{{ route('cart.add') }}" class="mt-2">
-          @csrf
-          <input type="hidden" name="product_id" value="{{ $product->id }}">
-          <input type="hidden" name="quantity" value="1">
-          <button type="submit"
-                  class="w-full text-[10px] font-bold tracking-wider uppercase bg-primary text-white py-2.5 transition-opacity hover:opacity-80"
-                  style="min-height:36px;">
-            {{ $product->has_sizes ? 'Select Size' : 'Add to Bag' }}
-          </button>
-        </form>
+        <a href="{{ route('product.show', $product->slug) }}"
+           class="mt-2 flex items-center justify-center w-full text-[10px] font-bold tracking-wider uppercase bg-primary text-white py-2.5 transition-opacity hover:opacity-80"
+           style="min-height:36px;">
+          View Details
+        </a>
       </div>
     </div>
     @endforeach
