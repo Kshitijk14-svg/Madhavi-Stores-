@@ -156,17 +156,9 @@
                         <span class="disc-badge">{{ round((($product['original_price']-$product['price'])/$product['original_price'])*100) }}% OFF</span>
                       @endif
                     </div>
-                    <form action="{{ route('cart.add') }}" method="POST" class="mt-3">
-                      @csrf
-                      <input type="hidden" name="product_id" value="{{ $product['id'] }}">
-                      @if($product['has_sizes'] ?? false)
-                        <input type="hidden" name="size" value="M">
-                      @endif
-                      <input type="hidden" name="quantity" value="1">
-                      <button type="submit" class="w-full text-center py-2 text-[10px] font-bold tracking-wider uppercase bg-secondary text-ink border border-secondary hover:bg-[#d9a91f] transition-all {{ !($product['has_sizes'] ?? false) && ($product['stock'] ?? 0) <= 0 ? 'opacity-50 cursor-not-allowed' : '' }}" {{ !($product['has_sizes'] ?? false) && ($product['stock'] ?? 0) <= 0 ? 'disabled' : '' }}>
-                        {{ !($product['has_sizes'] ?? false) && ($product['stock'] ?? 0) <= 0 ? 'Out Of Stock' : 'Add To Bag' }}
-                      </button>
-                    </form>
+                    <a href="{{ route('product.show', $product['slug']) }}" class="mt-3 block w-full text-center py-2 text-[10px] font-bold tracking-wider uppercase bg-secondary text-ink border border-secondary hover:bg-[#d9a91f] transition-all">
+                      View Details
+                    </a>
                   </div>
                 </div>
             @endforeach
@@ -230,17 +222,9 @@
                     <span style="font-size:11px;color:var(--muted);text-decoration:line-through;">₹{{ number_format($product['original_price']) }}</span>
                   @endif
                 </div>
-                <form action="{{ route('cart.add') }}" method="POST" class="mt-3">
-                  @csrf
-                  <input type="hidden" name="product_id" value="{{ $product['id'] }}">
-                  @if($product['has_sizes'] ?? false)
-                    <input type="hidden" name="size" value="M">
-                  @endif
-                  <input type="hidden" name="quantity" value="1">
-                  <button type="submit" class="w-full text-center py-2 text-[10px] font-bold tracking-wider uppercase bg-secondary text-ink border border-secondary hover:bg-[#d9a91f] transition-all {{ !($product['has_sizes'] ?? false) && ($product['stock'] ?? 0) <= 0 ? 'opacity-50 cursor-not-allowed' : '' }}" {{ !($product['has_sizes'] ?? false) && ($product['stock'] ?? 0) <= 0 ? 'disabled' : '' }}>
-                    {{ !($product['has_sizes'] ?? false) && ($product['stock'] ?? 0) <= 0 ? 'Out Of Stock' : 'Add To Bag' }}
-                  </button>
-                </form>
+                <a href="{{ route('product.show', $product['slug']) }}" class="mt-3 block w-full text-center py-2 text-[10px] font-bold tracking-wider uppercase bg-secondary text-ink border border-secondary hover:bg-[#d9a91f] transition-all">
+                  View Details
+                </a>
               </div>
             </div>
             @endforeach
