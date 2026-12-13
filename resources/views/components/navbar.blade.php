@@ -1,10 +1,19 @@
-{{-- ══ ANNOUNCEMENT STRIP ══ --}}
+{{-- ══ ANNOUNCEMENT STRIP (editable in Admin → Design Manager → Announcement Bar) ══ --}}
+@php
+  $announcement = \App\Models\Setting::get('announcement_settings', \App\Models\Setting::DEFAULT_ANNOUNCEMENT);
+  $announcementMessages = array_values(array_filter((array) ($announcement['messages'] ?? [])));
+  $announcementLink = trim((string) ($announcement['link'] ?? ''));
+@endphp
+@if(!empty($announcement['enabled']) && count($announcementMessages))
 <div id="strip">
-  ✦ &nbsp; Free shipping on orders above ₹5,000 &nbsp; · &nbsp; Easy 30-day returns &nbsp; ✦
+  @if($announcementLink !== '')<a href="{{ $announcementLink }}" style="color:inherit;text-decoration:none;">@endif
+  ✦ &nbsp; {!! collect($announcementMessages)->map(fn ($m) => e($m))->implode(' &nbsp; · &nbsp; ') !!} &nbsp; ✦
+  @if($announcementLink !== '')</a>@endif
   <button id="strip-close" onclick="this.parentElement.remove()">
     <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
   </button>
 </div>
+@endif
 
 {{-- ══ MAIN NAV ══ --}}
 <header id="site-nav" class="w-full px-6 lg:px-16">

@@ -1173,10 +1173,12 @@ class AdminController extends Controller
         $igTokenMeta = $ig->getTokenMeta();
         $igHasToken = $ig->getToken() !== '';
 
+        $announcement = Setting::get('announcement_settings', Setting::DEFAULT_ANNOUNCEMENT);
+
         return view('admin.design.index', compact(
             'heroSlides', 'about', 'signinImage',
             'homepageSections', 'dualBanners', 'promoBanner', 'newsletter', 'instagram',
-            'igTokenMeta', 'igHasToken'
+            'igTokenMeta', 'igHasToken', 'announcement'
         ));
     }
 
@@ -1294,6 +1296,34 @@ class AdminController extends Controller
             }
 
             return redirect()->route('admin.design.index')->with('success', 'Instagram settings updated.');
+        }
+
+        // ── Announcement Bar ──────────────────────────────────────
+        if ($type === 'announcement') {
+            $request->validate([
+                'announcement_messages' => ['nullable', 'string', 'max:500'],
+                'announcement_link'     => $safeUrl,
+                'announcement_enabled'  => ['nullable', 'boolean'],
+            ]);
+
+            $messages = array_values(array_filter(
+                array_map('trim', preg_split('/\R/', (string) $request->input('announcement_messages'))),
+                fn ($line) => $line !== ''
+            ));
+
+            Setting::set('announcement_settings', [
+                'enabled'  => $request->boolean('announcement_enabled'),
+                'messages' => $messages,
+                'link'     => trim((string) $request->input('announcement_link')),
+            ]);
+
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Announcement bar updated.'
+                ]);
+            }
+            return redirect()->route('admin.design.index')->with('success', 'Announcement bar updated.');
         }
 
         // ── Signin Image ──────────────────────────────────────────

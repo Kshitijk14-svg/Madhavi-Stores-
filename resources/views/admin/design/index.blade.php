@@ -19,26 +19,25 @@
     </div>
 
     {{-- Tabs sub-nav --}}
-    <div class="flex gap-4 border-b border-gray-250 pb-px mb-8 overflow-x-auto whitespace-nowrap">
-        <button type="button" 
-                onclick="switchTab(event, 'layout-tab')" 
-                class="tab-button border-b-2 border-primary text-primary px-4 py-3 font-semibold text-xs tracking-wider uppercase transition-colors outline-none">
+    <div id="design-tabs" class="flex gap-4 border-b border-gray-250 pb-px mb-8 overflow-x-auto whitespace-nowrap">
+        <button type="button" data-tab="layout-tab"
+                class="tab-button border-b-2 border-primary text-primary px-4 py-3 font-semibold text-xs tracking-wider uppercase transition-colors outline-none cursor-pointer">
             ✦ Homepage Layout
         </button>
-        <button type="button" 
-                onclick="switchTab(event, 'hero-tab')" 
-                class="tab-button border-b-2 border-transparent text-muted px-4 py-3 font-semibold text-xs tracking-wider uppercase transition-colors outline-none">
+        <button type="button" data-tab="hero-tab"
+                class="tab-button border-b-2 border-transparent text-muted px-4 py-3 font-semibold text-xs tracking-wider uppercase transition-colors outline-none cursor-pointer">
             ✦ Hero Swiper Slides
         </button>
-
-        <button type="button" 
-                onclick="switchTab(event, 'about-tab')" 
-                class="tab-button border-b-2 border-transparent text-muted px-4 py-3 font-semibold text-xs tracking-wider uppercase transition-colors outline-none">
+        <button type="button" data-tab="announcement-tab"
+                class="tab-button border-b-2 border-transparent text-muted px-4 py-3 font-semibold text-xs tracking-wider uppercase transition-colors outline-none cursor-pointer">
+            ✦ Announcement Bar
+        </button>
+        <button type="button" data-tab="about-tab"
+                class="tab-button border-b-2 border-transparent text-muted px-4 py-3 font-semibold text-xs tracking-wider uppercase transition-colors outline-none cursor-pointer">
             ✦ About Story
         </button>
-        <button type="button" 
-                onclick="switchTab(event, 'signin-tab')" 
-                class="tab-button border-b-2 border-transparent text-muted px-4 py-3 font-semibold text-xs tracking-wider uppercase transition-colors outline-none">
+        <button type="button" data-tab="signin-tab"
+                class="tab-button border-b-2 border-transparent text-muted px-4 py-3 font-semibold text-xs tracking-wider uppercase transition-colors outline-none cursor-pointer">
             ✦ Sign-In Image
         </button>
     </div>
@@ -270,7 +269,7 @@
                 <h3 class="text-sm font-bold text-primary uppercase">Hero swiper slides</h3>
                 <p class="text-[10px] text-muted">Slides will appear sequentially on the homepage showcase swiper.</p>
             </div>
-            <button type="button" onclick="addNewSlide()" class="btn-secondary !py-2 !px-4 text-[10px]">Add Slide Card</button>
+            <button type="button" onclick="designAddSlide()" class="btn-secondary !py-2 !px-4 text-[10px]">Add Slide Card</button>
         </div>
 
         <form action="{{ route('admin.design.update') }}" method="POST" enctype="multipart/form-data">
@@ -281,8 +280,8 @@
                 @forelse($heroSlides as $index => $slide)
                     <div class="slide-card border border-gray-200/80 p-6 bg-silk/10 space-y-6 relative" data-index="{{ $index }}">
                         {{-- Delete button --}}
-                        <button type="button" 
-                                onclick="this.closest('.slide-card').remove(); reIndexSlides();" 
+                        <button type="button"
+                                onclick="this.closest('.slide-card').remove(); designReIndexSlides();"
                                 class="absolute top-6 right-6 text-muted hover:text-red-600 transition-colors text-xs font-semibold">
                             Delete Slide
                         </button>
@@ -396,7 +395,47 @@
         </form>
     </div>
 
+    {{-- ── TAB 2: ANNOUNCEMENT BAR ──────────────────────────────── --}}
+    <div id="announcement-tab" class="tab-content space-y-8 hidden">
+        <form action="{{ route('admin.design.update') }}" method="POST">
+            @csrf
+            <input type="hidden" name="type" value="announcement">
 
+            <div class="border border-gray-150 p-6 bg-white space-y-6">
+                <div>
+                    <h4 class="text-xs font-bold text-primary uppercase">Top Announcement Bar</h4>
+                    <p class="text-[10px] text-muted">The thin strip shown above the site navigation on every page.</p>
+                </div>
+
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" name="announcement_enabled" value="1" class="cursor-pointer"
+                           {{ !empty($announcement['enabled']) ? 'checked' : '' }}>
+                    <span class="text-[10px] font-bold text-primary uppercase tracking-wider">Show announcement bar</span>
+                </label>
+
+                <div class="max-w-2xl">
+                    <label class="text-[9px] font-bold text-muted uppercase tracking-wider block mb-1.5">Messages (one per line)</label>
+                    <textarea name="announcement_messages" rows="4"
+                              placeholder="Free shipping on orders above ₹5,000&#10;Easy 30-day returns"
+                              class="w-full text-xs text-primary bg-white border border-gray-200 px-3 py-2 outline-none focus:border-primary transition-colors">{{ implode("\n", $announcement['messages'] ?? []) }}</textarea>
+                    <span class="text-[9px] text-muted block mt-1">Each line is shown in the bar, separated by " · ". Use Shift+Enter for a new line.</span>
+                </div>
+
+                <div class="max-w-2xl">
+                    <label class="text-[9px] font-bold text-muted uppercase tracking-wider block mb-1.5">Link URL (optional)</label>
+                    <input type="text" name="announcement_link" value="{{ $announcement['link'] ?? '' }}"
+                           placeholder="/collection — leave blank for no link"
+                           class="w-full text-xs text-primary bg-white border border-gray-200 px-3 py-2 outline-none focus:border-primary transition-colors">
+                </div>
+            </div>
+
+            <div class="pt-6 border-t border-gray-100 mt-8 flex justify-end">
+                <button type="submit" class="btn-primary !py-3 !px-8 uppercase tracking-widest text-[10px] font-semibold">
+                    Save Announcement Bar
+                </button>
+            </div>
+        </form>
+    </div>
 
     {{-- ── TAB 3: ABOUT STORY ───────────────────────────────────── --}}
     <div id="about-tab" class="tab-content space-y-8 hidden">
@@ -575,35 +614,24 @@
 </div>
 
 <script>
-    function switchTab(event, tabId) {
-        // Hide all tab content boxes
-        document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-        
-        // Deactivate all tab selectors
-        document.querySelectorAll('.tab-button').forEach(btn => {
-            btn.classList.remove('border-primary', 'text-primary');
-            btn.classList.add('border-transparent', 'text-muted');
-        });
+// Wrapped in an IIFE: the PJAX engine re-runs this inline script on every visit,
+// so top-level let/const would throw "already declared" and kill the page's JS.
+// Tabs are bound by delegation instead of a global switchTab() because the
+// account page defines its own global switchTab(tabId) that would override it.
+(function () {
+    function slideFieldsHtml(i) {
+        const input = (field, placeholder = '') => `
+            <input type="text" name="slides[${i}][${field}]" placeholder="${placeholder}"
+                   class="w-full text-xs text-primary bg-white border border-gray-200 px-3 py-2 outline-none">`;
+        const labelled = (label, field) => `
+            <div>
+                <label class="text-[9px] font-bold text-muted uppercase tracking-wider block mb-1">${label}</label>
+                ${input(field)}
+            </div>`;
 
-        // Show active tab
-        document.getElementById(tabId).classList.remove('hidden');
-
-        // Activate clicked button
-        event.currentTarget.classList.add('border-primary', 'text-primary');
-        event.currentTarget.classList.remove('border-transparent', 'text-muted');
-    }
-
-    let slideIndexCounter = {{ count($heroSlides) }};
-
-    function addNewSlide() {
-        const container = document.getElementById('slides-container');
-        const card = document.createElement('div');
-        card.className = 'slide-card border border-gray-250 p-6 bg-silk/10 space-y-6 relative';
-        card.setAttribute('data-index', slideIndexCounter);
-
-        card.innerHTML = `
-            <button type="button" 
-                    onclick="this.closest('.slide-card').remove(); reIndexSlides();" 
+        return `
+            <button type="button"
+                    onclick="this.closest('.slide-card').remove(); designReIndexSlides();"
                     class="absolute top-6 right-6 text-muted hover:text-red-600 transition-colors text-xs font-semibold">
                 Delete Slide
             </button>
@@ -611,178 +639,145 @@
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div class="space-y-3">
                     <label class="text-[9px] font-bold text-muted uppercase tracking-wider block">Slide Showcase Image (Desktop · 1920×800)</label>
-                    <input type="text"
-                           name="slides[\${slideIndexCounter}][image_url]"
-                           placeholder="Fallback Image URL..."
-                           class="w-full text-xs text-primary bg-white border border-gray-200 px-3 py-2 outline-none">
+                    ${input('image_url', 'Fallback Image URL...')}
                     <span class="text-[9px] text-muted block text-center">or upload local file:</span>
-                    <input type="file"
-                           name="slides[\${slideIndexCounter}][image_file]"
-                           class="w-full text-[10px] text-primary cursor-pointer">
+                    <input type="file" name="slides[${i}][image_file]" class="w-full text-[10px] text-primary cursor-pointer">
                     <label class="text-[9px] font-bold text-muted uppercase tracking-wider block mt-4">Mobile Image (optional · 1080×1620)</label>
-                    <input type="text"
-                           name="slides[\${slideIndexCounter}][mobile_image_url]"
-                           placeholder="Mobile image URL (falls back to desktop)..."
-                           class="w-full text-xs text-primary bg-white border border-gray-200 px-3 py-2 outline-none">
+                    ${input('mobile_image_url', 'Mobile image URL (falls back to desktop)...')}
                     <span class="text-[9px] text-muted block text-center">or upload local file:</span>
-                    <input type="file"
-                           name="slides[\${slideIndexCounter}][mobile_image_file]"
-                           class="w-full text-[10px] text-primary cursor-pointer">
+                    <input type="file" name="slides[${i}][mobile_image_file]" class="w-full text-[10px] text-primary cursor-pointer">
                 </div>
 
                 <div class="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div class="col-span-2">
                         <label class="text-[9px] font-bold text-muted uppercase tracking-wider block mb-1">Slide Title</label>
-                        <textarea name="slides[\${slideIndexCounter}][title]" 
-                                  rows="2" 
+                        <textarea name="slides[${i}][title]" rows="2"
                                   class="w-full text-xs text-primary bg-white border border-gray-200 px-3 py-2 outline-none"></textarea>
                     </div>
-
-                    <div>
-                        <label class="text-[9px] font-bold text-muted uppercase tracking-wider block mb-1">Eyebrow (Overline)</label>
-                        <input type="text" 
-                               name="slides[\${slideIndexCounter}][eyebrow]" 
-                               class="w-full text-xs text-primary bg-white border border-gray-200 px-3 py-2 outline-none">
-                    </div>
-
-                    <div>
-                        <label class="text-[9px] font-bold text-muted uppercase tracking-wider block mb-1">Subtitle</label>
-                        <input type="text" 
-                               name="slides[\${slideIndexCounter}][subtitle]" 
-                               class="w-full text-xs text-primary bg-white border border-gray-200 px-3 py-2 outline-none">
-                    </div>
-
-                    <div>
-                        <label class="text-[9px] font-bold text-muted uppercase tracking-wider block mb-1">Primary Button Text</label>
-                        <input type="text" 
-                               name="slides[\${slideIndexCounter}][button_text]" 
-                               class="w-full text-xs text-primary bg-white border border-gray-200 px-3 py-2 outline-none">
-                    </div>
-
-                    <div>
-                        <label class="text-[9px] font-bold text-muted uppercase tracking-wider block mb-1">Primary Button URL</label>
-                        <input type="text" 
-                               name="slides[\${slideIndexCounter}][button_url]" 
-                               class="w-full text-xs text-primary bg-white border border-gray-200 px-3 py-2 outline-none">
-                    </div>
+                    ${labelled('Eyebrow (Overline)', 'eyebrow')}
+                    ${labelled('Subtitle', 'subtitle')}
+                    ${labelled('Primary Button Text', 'button_text')}
+                    ${labelled('Primary Button URL', 'button_url')}
+                    ${labelled('Second Button Text (Optional)', 'second_button_text')}
+                    ${labelled('Second Button URL (Optional)', 'second_button_url')}
                 </div>
-            </div>
-        `;
-
-        container.appendChild(card);
-        slideIndexCounter++;
+            </div>`;
     }
 
-    function reIndexSlides() {
-        const cards = document.querySelectorAll('#slides-container .slide-card');
-        cards.forEach((card, newIndex) => {
+    window.designAddSlide = function () {
+        const container = document.getElementById('slides-container');
+        if (!container) return;
+        // Drop the "no slides configured" placeholder if present.
+        container.querySelectorAll(':scope > :not(.slide-card)').forEach(el => el.remove());
+
+        const index = container.querySelectorAll('.slide-card').length;
+        const card = document.createElement('div');
+        card.className = 'slide-card border border-gray-200/80 p-6 bg-silk/10 space-y-6 relative';
+        card.setAttribute('data-index', index);
+        card.innerHTML = slideFieldsHtml(index);
+        container.appendChild(card);
+    };
+
+    window.designReIndexSlides = function () {
+        document.querySelectorAll('#slides-container .slide-card').forEach((card, newIndex) => {
             card.setAttribute('data-index', newIndex);
-            
-            // Re-name fields
             card.querySelectorAll('[name^="slides["]').forEach(input => {
                 const name = input.getAttribute('name');
                 const rest = name.substring(name.indexOf(']') + 1); // e.g. [title]
-                input.setAttribute('name', `slides[\${newIndex}]\${rest}`);
+                input.setAttribute('name', `slides[${newIndex}]${rest}`);
             });
         });
-        slideIndexCounter = cards.length;
-    }
+    };
 
-
-
-    // HTML5 Drag and Drop Sorting for Homepage Sections
-    let dragSrcEl = null;
-
-    function initSectionDragAndDrop() {
-        const rows = document.querySelectorAll('#sections-list .section-row');
-        rows.forEach(row => {
-            row.addEventListener('dragstart', handleDragStart);
-            row.addEventListener('dragover', handleDragOver);
-            row.addEventListener('dragenter', handleDragEnter);
-            row.addEventListener('dragleave', handleDragLeave);
-            row.addEventListener('drop', handleDrop);
-            row.addEventListener('dragend', handleDragEnd);
-        });
-    }
-
-    function handleDragStart(e) {
-        dragSrcEl = this;
-        e.dataTransfer.effectAllowed = 'move';
-        e.dataTransfer.setData('text/html', this.innerHTML);
-        this.classList.add('bg-slate-200', 'border-dashed');
-    }
-
-    function handleDragOver(e) {
-        if (e.preventDefault) {
-            e.preventDefault();
-        }
-        e.dataTransfer.dropEffect = 'move';
-        return false;
-    }
-
-    function handleDragEnter(e) {
-        this.classList.add('border-primary');
-    }
-
-    function handleDragLeave(e) {
-        this.classList.remove('border-primary');
-    }
-
-    function handleDrop(e) {
-        if (e.stopPropagation) {
-            e.stopPropagation();
-        }
-        
-        if (dragSrcEl !== this) {
-            const list = document.getElementById('sections-list');
-            const children = Array.from(list.children);
-            const srcIndex = children.indexOf(dragSrcEl);
-            const targetIndex = children.indexOf(this);
-            
-            if (srcIndex < targetIndex) {
-                this.after(dragSrcEl);
-            } else {
-                this.before(dragSrcEl);
-            }
-        }
-        this.classList.remove('border-primary');
-        updateLayoutJson();
-        return false;
-    }
-
-    function handleDragEnd(e) {
-        const rows = document.querySelectorAll('#sections-list .section-row');
-        rows.forEach(row => {
-            row.classList.remove('bg-slate-200', 'border-dashed', 'border-primary');
-        });
-        updateLayoutJson();
-    }
-
-    function updateLayoutJson() {
+    // Called by name from the layout's AJAX submit interceptor and the toggles.
+    window.updateLayoutJson = function () {
         const list = document.getElementById('sections-list');
-        const data = [];
-        Array.from(list.children).forEach(el => {
-            const id = el.getAttribute('data-id');
-            const name = el.querySelector('span.uppercase').innerText;
-            const checked = el.querySelector('input.section-toggle').checked;
-            data.push({ id: id, name: name, visible: checked });
+        const input = document.getElementById('sections-json-input');
+        if (!list || !input) return;
+        const data = Array.from(list.children).map(el => ({
+            id: el.getAttribute('data-id'),
+            name: el.querySelector('span.uppercase').innerText,
+            visible: el.querySelector('input.section-toggle').checked,
+        }));
+        input.value = JSON.stringify(data);
+    };
+
+    function initTabs() {
+        const tabs = document.getElementById('design-tabs');
+        if (!tabs) return;
+        tabs.addEventListener('click', function (e) {
+            const btn = e.target.closest('.tab-button');
+            if (!btn || !tabs.contains(btn)) return;
+            const target = document.getElementById(btn.dataset.tab);
+            if (!target) return;
+
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            tabs.querySelectorAll('.tab-button').forEach(b => {
+                b.classList.remove('border-primary', 'text-primary');
+                b.classList.add('border-transparent', 'text-muted');
+            });
+
+            target.classList.remove('hidden');
+            btn.classList.add('border-primary', 'text-primary');
+            btn.classList.remove('border-transparent', 'text-muted');
         });
-        document.getElementById('sections-json-input').value = JSON.stringify(data);
     }
 
+    // HTML5 drag-and-drop sorting for homepage sections.
+    function initSectionDragAndDrop() {
+        const list = document.getElementById('sections-list');
+        if (!list) return;
+        let dragSrcEl = null;
 
-
-    // Call layout updates and registers on page load
-    document.addEventListener('DOMContentLoaded', () => {
-        initSectionDragAndDrop();
-        updateLayoutJson();
-
-        // Prevent accidental form submissions when pressing Enter inside inputs
-        document.addEventListener('keydown', function(event) {
-            if (event.key === 'Enter' && event.target.tagName === 'INPUT') {
-                event.preventDefault();
-            }
+        list.querySelectorAll('.section-row').forEach(row => {
+            row.addEventListener('dragstart', function (e) {
+                dragSrcEl = this;
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/plain', this.dataset.id || '');
+                this.classList.add('bg-slate-200', 'border-dashed');
+            });
+            row.addEventListener('dragover', function (e) {
+                e.preventDefault();
+                e.dataTransfer.dropEffect = 'move';
+            });
+            row.addEventListener('dragenter', function () { this.classList.add('border-primary'); });
+            row.addEventListener('dragleave', function () { this.classList.remove('border-primary'); });
+            row.addEventListener('drop', function (e) {
+                e.stopPropagation();
+                e.preventDefault();
+                if (dragSrcEl && dragSrcEl !== this) {
+                    const children = Array.from(list.children);
+                    if (children.indexOf(dragSrcEl) < children.indexOf(this)) {
+                        this.after(dragSrcEl);
+                    } else {
+                        this.before(dragSrcEl);
+                    }
+                }
+                this.classList.remove('border-primary');
+                window.updateLayoutJson();
+            });
+            row.addEventListener('dragend', function () {
+                list.querySelectorAll('.section-row').forEach(r => {
+                    r.classList.remove('bg-slate-200', 'border-dashed', 'border-primary');
+                });
+                window.updateLayoutJson();
+            });
         });
-    });
+    }
+
+    function init() {
+        initTabs();
+        initSectionDragAndDrop();
+        window.updateLayoutJson();
+    }
+
+    // DOMContentLoaded never fires after a PJAX swap, so run immediately if the
+    // document is already parsed.
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+})();
 </script>
 @endsection

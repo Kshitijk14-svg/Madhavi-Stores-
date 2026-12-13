@@ -8,6 +8,13 @@ class Setting extends Model
 {
     protected $fillable = ['key', 'value'];
 
+    /** Default for the top announcement strip (key: announcement_settings). */
+    public const DEFAULT_ANNOUNCEMENT = [
+        'enabled'  => true,
+        'messages' => ['Free shipping on orders above ₹5,000', 'Easy 30-day returns'],
+        'link'     => '',
+    ];
+
     public static function get($key, $default = null)
     {
         return \Illuminate\Support\Facades\Cache::rememberForever('setting_' . $key, function () use ($key, $default) {
